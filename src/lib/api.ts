@@ -1,18 +1,25 @@
-import { mockApiRequest, type MockApiOptions, type MockApiResponse } from "@/lib/mock-api";
+import { mockApiRequest, type MockApiOptions } from "@/lib/mock-api";
 
 export async function apiRequest<T>(
   endpoint: string,
   options: MockApiOptions = {}
-): Promise<MockApiResponse<T>> {
-  return mockApiRequest<T>(endpoint, options);
+): Promise<T> {
+  const response = await mockApiRequest<unknown>(endpoint, options);
+
+  return response as T;
 }
 
 /**
- * Axios-like wrapper so the existing API helper files keep working.
- * All requests are routed to the in-browser mock API.
+ * LaundryFlow portfolio/demo mode.
+ *
+ * This frontend is deployed without the backend.
+ * Every API call is routed to the in-browser mock API.
  */
 export const api = {
-  get: async <T>(endpoint: string, options: { params?: Record<string, unknown> } = {}) => {
+  get: async <T>(
+    endpoint: string,
+    options: { params?: Record<string, unknown> } = {}
+  ): Promise<{ data: T }> => {
     const data = await apiRequest<T>(endpoint, {
       method: "GET",
       params: options.params,
@@ -21,7 +28,7 @@ export const api = {
     return { data };
   },
 
-  post: async <T>(endpoint: string, body?: unknown) => {
+  post: async <T>(endpoint: string, body?: unknown): Promise<{ data: T }> => {
     const data = await apiRequest<T>(endpoint, {
       method: "POST",
       body,
@@ -30,7 +37,7 @@ export const api = {
     return { data };
   },
 
-  patch: async <T>(endpoint: string, body?: unknown) => {
+  patch: async <T>(endpoint: string, body?: unknown): Promise<{ data: T }> => {
     const data = await apiRequest<T>(endpoint, {
       method: "PATCH",
       body,
@@ -39,7 +46,7 @@ export const api = {
     return { data };
   },
 
-  delete: async <T>(endpoint: string) => {
+  delete: async <T>(endpoint: string): Promise<{ data: T }> => {
     const data = await apiRequest<T>(endpoint, {
       method: "DELETE",
     });

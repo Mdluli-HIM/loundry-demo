@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Search, X } from "lucide-react";
@@ -43,7 +43,17 @@ function getStatusLabel(status: OrderStatus | "all") {
   );
 }
 
-export default function OrdersPage() {
+function OrdersPageFallback() {
+  return (
+    <DashboardShell>
+      <div className="rounded-3xl border border-neutral-200 bg-white p-8 text-neutral-600 shadow-sm">
+        Loading laundry orders...
+      </div>
+    </DashboardShell>
+  );
+}
+
+function OrdersPageContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -196,5 +206,13 @@ export default function OrdersPage() {
         )}
       </div>
     </DashboardShell>
+  );
+}
+
+export default function OrdersPage() {
+  return (
+    <Suspense fallback={<OrdersPageFallback />}>
+      <OrdersPageContent />
+    </Suspense>
   );
 }

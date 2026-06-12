@@ -235,7 +235,7 @@ function calculateLaundryPrice({
   let calculationBasis = "";
 
   if (priceRule.pricingMode === "per_kg") {
-    if (!weightKg || Number(weightKg<= 0) {
+    if (!weightKg || Number(weightKg) <= 0) {
       fail("Weight in kg is required for per kg pricing.");
     }
 
